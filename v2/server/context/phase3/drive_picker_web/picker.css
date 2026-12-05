@@ -1,0 +1,35 @@
+:root { color-scheme: light dark; font: 16px system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 32rem; margin: 8vh auto; padding: 1.5rem; }
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+p { line-height: 1.6; }
+label { display: block; margin: .75rem 0; }
+input { display: block; box-sizing: border-box; width: 100%; margin-top: .3rem; }
+input, button { border: 1px solid GrayText; border-radius: .4rem; padding: .55rem .75rem; font: inherit; }
+button:not(:disabled) { cursor: pointer; }
+
+/* Keep the Picker frame usable when the page's CSP rejects injected styles. */
+.picker-dialog-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: black;
+}
+.picker-dialog {
+  position: fixed;
+  z-index: 2;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%);
+  width: min(1052px, calc(100vw - 2rem));
+  height: min(650px, calc(100dvh - 2rem));
+}
+.picker-dialog > .picker-dialog-content,
+.picker-dialog .picker-frame,
+.picker-dialog iframe {
+  box-sizing: border-box;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0;
+}

@@ -1,0 +1,22 @@
+{
+  "scope": "fresh-install-distribution",
+  "nas_changed": false,
+  "sender_network": "owner-gated-public-outbound",
+  "receiver_network": "request-gated-public-outbound",
+  "api_authorization_egress": true,
+  "gateway_certificate_egress": true,
+  "services": [
+    "gateway",
+    "pocket-id",
+    "api",
+    "sender",
+    "receiver"
+  ],
+  "production_ready": false,
+  "version": "2.0.0-beta.1",
+  "extension_version": "0.4.39",
+  "platforms_built": [
+    "linux/amd64"
+  ],
+  "channel": "beta"
+}

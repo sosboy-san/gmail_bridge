@@ -1,0 +1,13 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>Gmail Bridge 2.0 — メール作成</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="product-ui.css"><header class="app-header"><img src="icons/bridge-off-48.png" width="32" height="32" alt=""><strong>Gmail Bridge 2.0</strong><span class="app-version"></span></header><main class="compose-workspace"><h1>メールを作成</h1><button type="button" data-open-settings>サーバー接続設定</button>
+<p>Gmailを開かずに作成できます。内容確認だけでは送信しません。</p>
+<form id="compose"><fieldset id="fields"><label>送信元<select id="sender"></select></label>
+<label>To<input id="to" autocomplete="off"></label><label>Cc<input id="cc" autocomplete="off"></label>
+<label>Bcc<input id="bcc" autocomplete="off"></label><label>件名<input id="subject" required autocomplete="off"></label>
+<label>本文<textarea id="text" rows="8"></textarea></label><details><summary>HTML本文</summary><textarea id="html" rows="6"></textarea></details>
+<label>添付（接続先の容量上限まで・最大10件）<input id="files" type="file" multiple></label></fieldset>
+<button type="submit">内容を確認</button></form><p id="notice" role="status"></p>
+<section id="review" aria-label="GMB確認内容"></section><section id="send" aria-label="GMB送信操作"></section>
+<button id="new" type="button" disabled>新しいメールを作成</button>
+<p>本文・添付は保存しません。再読込後は既存の操作IDの状態照会だけを行い、再送しません。</p>
+<script type="module" src="product-compose.js"></script><script type="module" src="product-appearance.js"></script></main></html>

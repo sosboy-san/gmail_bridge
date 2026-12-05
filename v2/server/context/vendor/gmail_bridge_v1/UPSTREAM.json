@@ -1,0 +1,34 @@
+{
+  "repository": "https://github.com/sosboy-san/gmail_bridge",
+  "tag": "v1.1.1",
+  "commit": "7c34c839d8bf5fbbee432672c9f98c2591f75fad",
+  "files": {
+    "LICENSE": "4972a01bb6716a660c5d7853f951c45564bce0c2903b84fe053fa556700ac3da",
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/config.py": "fdd17713cc8f015ff6d10c4c51fd51a431d7c8a0ff50499f4f2ae14cedb7aa85",
+    "app/drive_client.py": "4508abf6da9311a937755bed7d0574fbaf29895fe31d56ced12051db7dc4d011",
+    "app/gmail_client.py": "fe70c0fc49479fc348a86fe6274167f86e9fe455736139a0518acad111779a86",
+    "app/i18n.py": "99c8656a578d39b088dd35a9fb27b7dc71a02c27e5efe00f7846be7327d790d6",
+    "app/imap_client.py": "43dd0a5d1fb6e514724b6cec545841f2b5b073215c4d698656ae93125b6ef23b",
+    "app/locales/en.json": "606238112a149ee36096826648c2141779e95d780da1d41f77cafa54736b7fc4",
+    "app/locales/ja.json": "165e01f6332bf48ca8b9b5867a400d5aaaf85856fd1596b3ad7225162e6edda8",
+    "app/locking.py": "26936ed28bf1d1e5c125be0c821724eaee3216611d8ba956c2916b1b81cef1d2",
+    "app/main.py": "d71df8f6cbbf09a454d051097c898bfd08da6c86b60b89f8648d918932db094d",
+    "app/mime_fallback.py": "d730e74b4edc15aec7409209281e16cc68486ec1948798fb4da30bc28bcc0a53",
+    "app/notification_metadata.py": "3eefec11fdef2da1b2482e3d948775463956742369ded5baaad88ccb9cc8b8e4",
+    "app/notification_service.py": "e45b17c77db7f8be8d6f4cb60d4d78c33765689d6366064fa099d081c856802d",
+    "app/ntfy_client.py": "7b274f1ed9a5da330ff7866c9b74b6883d9013daf275dbbe553c8564aed5dc70",
+    "app/oauth.py": "16b6af1f8f01e5d6802c33e6cfa1a0f1648d7610054f856c5e4ddbaef81268b4",
+    "app/paths.py": "145dc6fa26dee89af4eea1df1f58784f57cc6e4424e8561881e46012625a1937",
+    "app/service.py": "62560d8268e172078c157b0b34f5404abe848a70d8f7c30eb8ee6d56a86ef5be",
+    "app/state.py": "e68d36048044f8bbe7e97e4c6eaad740878b7e3ea69b1561c96db758ef789ad1",
+    "config.example.ini": "cb699712ae493821bbd9d76cd7f2624771bc58a9ccfd2980553337d66aea072a",
+    "notification_senders.example.ini": "9ea47c8f0072c87a4403623ea77b7b8474b52c6f98643e4cac0335fc48c06486",
+    "requirements.txt": "36181911bcd63549da0c6e5b9e7e321ab916dfe74937fa4fc60bbad3be1a8299"
+  },
+  "local_patches": {
+    "app/gmail_client.py": "51944c5b6bee641b017d602fca1c6cd6d2d3ee028f4778e7cd747dc34f71df6a",
+    "app/main.py": "5846f38bafab16d518b9b0009212903a62c691b5db998c5455062c7defeef177",
+    "app/state.py": "8fcbcc7f9aa78ec6a08521d7352a026ad72a502fea63edcd3c27982e4e98b2bf"
+  }
+}

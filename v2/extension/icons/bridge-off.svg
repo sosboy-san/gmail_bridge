@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="card" x2="0" y2="1"><stop stop-color="#202120"/><stop offset="1" stop-color="#292a29"/></linearGradient><clipPath id="mail"><rect x="9" y="22" width="110" height="84" rx="13"/></clipPath></defs>
+<rect x="4" y="4" width="120" height="120" rx="20" fill="url(#card)"/>
+<rect x="9" y="22" width="110" height="84" rx="13" fill="white"/>
+<path d="M8 34 64 72 120 34" stroke="#242524" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#mail)"/>
+</svg>

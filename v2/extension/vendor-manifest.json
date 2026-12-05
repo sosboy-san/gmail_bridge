@@ -1,0 +1,26 @@
+{
+  "inboxsdk": {
+    "package": "@inboxsdk/core",
+    "version": "2.2.35",
+    "integrity": "sha512-bFrD7gRZ9yxZtGVxB2ANgreWfNNxti5dhJ+QvOnOmxBABiZ/UPKepDNfHPHx2w1FPqH8o2nRXhHJitBSS/4BfQ==",
+    "files": {
+      "inboxsdk.js": {
+        "upstream_sha256": "c52f28137c2e3bcd13af6b4a78d05dee962469b10ea8e1d8c283729e73d6fedc",
+        "probe_sha256": "dc28ec6bf1bf1f017551d8f9868b965d7a88be8d384c670a8bc8896357111262",
+        "patch": "disable logError reporter; clear fullscreen minimum on restore; expose metadata-only reply target adapter; retain typed reply recipient metadata; read cached recipient metadata before Gmail header wait; cancel released debounce timers; handle optional thread-row cache misses"
+      },
+      "pageWorld.js": {
+        "upstream_sha256": "f2e7722ab31b985075a716b1c235a3249bd82bb1e2651658ceaccbd97ff88bf4",
+        "probe_sha256": "4270a0b1bb3c86981e5ccb4dcd7ca037a058ba88e8d64c8cc0d5ee60d05c70b4",
+        "patch": "remove source map reference only; retain typed reply recipient metadata; read cached recipient metadata before Gmail header wait; record initialization times without secret values; cancel released debounce timers"
+      }
+    }
+  },
+  "oauth4webapi": {
+    "package": "oauth4webapi",
+    "version": "3.8.8",
+    "sha256": "72a5f6d84416e92b659c6b8fd837c5fa38d44b7f2e18f91daa1fe57da677c7ad",
+    "source_map_sha256": "4efa112a8db375b5b8b58799c4a3ee6fb307b7a0d756f2f0f0b5693afd1b6a0b",
+    "license": "MIT"
+  }
+}

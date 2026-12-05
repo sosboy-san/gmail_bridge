@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gmail Bridge 2.0 — 初期設定</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script></head>
+<body><header><strong>Gmail Bridge <small>2.0</small></strong><span>初期設定</span></header>
+<main><h1>GMBの初期設定</h1>
+<p id="message" role="status" aria-live="polite">ログイン方法を確認しています。</p>
+<section id="login"><h2>管理画面にログイン</h2><form id="login-form" hidden>
+<label id="setup-username-field" hidden>ユーザー名<input id="setup-username" autocomplete="username" maxlength="128"></label>
+<label><span id="setup-password-label">初期パスワード</span><input id="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+<p id="setup-login-help">Dockerアプリの管理者向けログで初期パスワードを確認してください。</p>
+<fieldset id="setup-password-change" hidden><legend>管理用パスワードを変更</legend>
+<label>新しいパスワード（12文字以上）<input id="setup-new-password" type="password" autocomplete="new-password" minlength="12" maxlength="256"></label>
+<label>新しいパスワードをもう一度入力<input id="setup-new-repeat" type="password" autocomplete="new-password" minlength="12" maxlength="256"></label></fieldset>
+<button id="setup-login-button">ログイン</button></form>
+<button id="resume" type="button" hidden>Pocket IDでログイン</button><a id="resume-https" hidden>HTTPSの管理画面で再開</a><p id="resume-unlinked" hidden><a href="/login" target="_blank" rel="noopener">Pocket IDのサインインを開く</a>。認証後はこの画面に戻り、「Pocket IDでログイン」を押してください。</p></section>
+<div id="wizard" hidden>
+<nav id="lan-steps" aria-label="初期設定の手順" hidden><ol><li>導入方法</li><li>接続方法</li><li>Gmail</li><li>確認</li></ol></nav>
+<section id="setup-flow"><h2>導入方法を選ぶ</h2>
+<label class="setup-choice"><input type="radio" name="setup-flow" value="new" checked>新しく始める</label>
+<label class="setup-choice"><input type="radio" name="setup-flow" value="v1">V1から引き継ぐ</label>
+<p>V1から引き継ぐ場合は、旧設定フォルダーをDockerの <code>/config</code> に読み取り専用でマウントします。</p>
+<p id="flow-change-note" hidden>導入方法を変える場合は、Gmailを選び直します。</p></section>
+<div id="setup-steps" hidden><p id="setup-progress" role="status"></p>
+<section id="setup-access" hidden><h2>GMBへの接続方法を選ぶ</h2>
+<label class="setup-choice"><input type="radio" name="setup-access" value="lan" checked>LAN内のIPアドレスで使う</label>
+<label class="setup-choice"><input type="radio" name="setup-access" value="https">HTTPSのドメイン名で使う</label>
+<p id="access-change-note" hidden>接続方法を変える場合は、Gmailを選び直します。</p></section>
+<section id="lan-google" hidden><h2>利用するGmailを選ぶ</h2>
+<div id="lan-v1-token" hidden><p>旧設定フォルダーの token.json を使い、GMBがGoogleで引き継ぎ先を確認します。</p><button id="lan-v1-check" type="button">V1の認可を確認</button></div>
+<div id="lan-web-setup" hidden>
+<ol><li>操作しているChromeにGMBの拡張機能を入れ、この画面で続けます。</li>
+<li>登録するGmailで <a href="https://console.cloud.google.com/auth/overview/personal?hl=ja" target="_blank" rel="noopener noreferrer">Google CloudのPersonal mode</a> を開き、「ウェブ アプリケーション」で、下の戻り先URLを登録します。作成したプロジェクトでGmail APIを有効にします。</li>
+<li>Google Cloudから取得したJSONを読み込み、「Googleで許可する」を押します。</li></ol>
+<label>Google Cloudに登録する戻り先URL<input id="lan-web-redirect" readonly></label>
+<button id="lan-web-copy" type="button">戻り先URLをコピー</button>
+<form id="lan-web-client-form"><label>Web用OAuthのJSON<input id="lan-web-client-file" type="file" accept=".json,application/json" required></label><button>JSONを読み込む</button></form>
+<p id="lan-web-client-state" role="status"></p>
+<button id="lan-web-authorize" type="button" disabled>Googleで許可する</button>
+</div>
+<details id="lan-desktop-fallback"><summary>PC用の認可ツールで登録する</summary>
+<p>Google CloudのPersonal modeで「デスクトップ アプリ」を作り、Gmail APIを有効にします。作成に使ったGmailで認可してください。</p>
+<a href="https://console.cloud.google.com/auth/overview/personal?hl=ja" target="_blank" rel="noopener noreferrer">Google Cloudで準備する</a>
+<form id="lan-client-form"><label>デスクトップ用OAuthのJSON<input id="lan-client-file" type="file" accept=".json,application/json" required></label><button>PC用の認可ツールをダウンロード</button></form>
+</details><p id="lan-google-state" role="status"></p>
+<div id="lan-confirmation" hidden><p id="lan-mailbox"></p></div>
+<button id="lan-change-gmail" type="button" hidden>Gmailを選び直す</button></section>
+<section id="lan-review" hidden><h2>設定内容を確認</h2>
+<dl class="setup-summary"><dt>導入方法</dt><dd id="review-flow"></dd><dt>接続先</dt><dd id="review-origin"></dd><dt>利用するGmail</dt><dd id="review-gmail"></dd></dl>
+<p>「完了」を押すと設定を適用し、GMBの管理画面を開きます。</p>
+<form id="lan-finish-form"><fieldset id="lan-v1-receive" hidden><legend>V2で受信を始める位置</legend><label>取り込みの開始位置<select name="legacy_receive" required><option value="">選択してください</option><option value="v1_continue">V1の続きから取り込む</option><option value="from_now">受信をONにした後の新着だけ取り込む</option></select></label><label class="setup-choice"><input type="checkbox" name="legacy_stopped" required>V1を停止しました</label><p>受信を使う場合は、旧サービスを停止したままV2の受信をONにしてください。</p></fieldset><div id="lan-finish-password"><h3>管理用パスワードを決める</h3><label>新しいパスワード（12文字以上）<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="256"></label><label>新しいパスワードをもう一度入力<input name="repeat" type="password" autocomplete="new-password" required minlength="12" maxlength="256"></label></div></form></section>
+<div id="secure-setup"><nav aria-label="初期設定の進み具合"><ol><li>接続先・HTTPS</li><li>本人登録</li><li>統合先Gmail</li><li>受信設定</li><li>利用開始</li></ol></nav>
+<section data-step="https"><h2>1. 接続先・HTTPS</h2><p>HTTPSを確認すると、Pocket IDとGoogleの認可設定に進めます。</p>
+<form data-choice="https"><label>接続方法<select name="mode"><option value="existing">既存のHTTPSを使う（独自ドメイン・DDNS）</option><option value="new">証明書を新しく用意する（DuckDNSなど）</option></select></label>
+<label>管理画面のHTTPSアドレス<input name="origin" type="url" placeholder="https://bridge.example.com" required></label>
+<label>新しく準備する証明書<select name="certificate"><option value="public_duckdns">DuckDNSで公開証明書を取得（証明書の発行にポート開放不要）</option><option value="public_http">公開証明書を取得（80番の接続確認が必要）</option><option value="private_ca">専用証明書を使う（詳細設定）</option></select></label>
+<fieldset id="duckdns-guide" hidden><legend>DuckDNSの設定</legend><p><a href="https://www.duckdns.org/" target="_blank" rel="noopener noreferrer">DuckDNSを開く</a>からログインし、登録した名前とトークンを確認します。上のHTTPSアドレスには、例として <code>https://my-name.duckdns.org</code> のように入力します。</p><label>DuckDNSのトークン<input name="duckdns_token" type="password" autocomplete="off" maxlength="36" disabled></label><p>この名前のトークンを保存済みなら空欄で続けられます。LAN内のHTTP画面で入力する場合は、ご自宅など信頼できるネットワークで操作してください。</p></fieldset>
+<button>接続先を保存</button></form>
+<p>既存のHTTPSを使う場合は、GMBの画面が開くHTTPS URLを入力してください。リバースプロキシを使う場合は、GMBにもHTTPSで転送します。</p>
+<p>DuckDNSを選ぶ場合は、名前とトークンを初回に登録します。以降、GMBが公開IPv4の更新を定期的に行います。</p>
+<button data-verify="https">HTTPSの接続を確認</button><a id="secure-link" hidden>HTTPSの管理画面へ移動</a></section>
+<section data-connected-only data-private-certificate hidden><h2>GMB側の証明書</h2><p id="gateway-certificate-help"></p><a href="/v1/setup/certificate" download>GMB側のCA証明書をダウンロード</a></section>
+<section data-step="pocket"><h2>2. 本人登録・ログイン</h2><form data-choice="pocket"><label>認証環境<select name="mode"><option value="existing">既存のPocket IDを使用する</option><option value="new">同梱のPocket IDを設定する</option></select></label>
+<label>Pocket IDのアドレス<input name="issuer" type="url" placeholder="https://id.example.com" required></label><button>認証環境を保存</button></form>
+<p>既存のユーザーや、他のアプリの設定は変更しません。連携先と権限の自動登録は準備段階です。本人登録とログインの確認が必要です。</p>
+<a id="pocket-register" href="/signup/setup" hidden>同梱Pocket IDで本人登録・パスキー作成</a><button data-verify="pocket">本人登録・連携を確認</button></section>
+<section data-connected-only data-existing-identity hidden><h2>既存Pocket IDの連携情報</h2><p>既存環境を選んだ場合に入力します。他のユーザーやクライアントは変更しません。管理用クライアントに次の戻り先URLと bridge.manage 権限が必要です。</p><label>Pocket IDに登録する戻り先URL<input id="pocket-callback" readonly></label><button id="copy-pocket-callback">Pocket ID用URLをコピー</button><form id="identity-client-form"><label>管理用Client ID<input name="client_id" autocomplete="off" required></label><label>Client Secret<input name="client_secret" type="password" autocomplete="new-password" required></label><label>本人のユーザーID（Pocket IDで確認）<input name="subject" required></label><label>APIの識別URL（Audience）<input name="audience" type="url" required placeholder="https://bridge.example.com/api"></label><button class="secure-action">連携情報を登録</button></form><button id="identity-login" class="secure-action">既存Pocket IDで本人認証</button></section>
+<section data-step="google"><h2>3. 統合先Gmailを登録</h2><p>外部メールの受信先と送信履歴は、このGmailにまとめます。</p>
+<section id="v1-token-section" hidden><h3>V1の認可を引き継ぐ</h3><p id="v1-token-status"></p><button id="v1-token-check" type="button">V1のtoken.jsonでGmailを確認</button><div id="v1-token-confirmation" hidden><p id="v1-token-mailbox"></p><button id="v1-token-confirm" type="button">このGmailを引き継ぐ</button></div><button id="v1-token-fallback" type="button">新しく認可する場合の手順を表示</button></section>
+<div id="web-oauth-section"><h3>Google CloudでWeb用OAuthを準備する</h3>
+<label>Google Cloudに登録する戻り先URL<input id="google-callback" readonly></label><button id="copy-callback">URLをコピー</button>
+<p>既存のWeb用クライアントに上のURLが登録されていれば再利用できます。デスクトップ用の場合は、同じプロジェクトにWeb用を追加してください。</p>
+<a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Google Cloudで準備する</a>
+<p>Google CloudでGmail APIを有効にし、ウェブ アプリケーション用のOAuthクライアントを作ります。上のURLを「承認済みのリダイレクトURI」に登録し、ダウンロードしたcredentials.jsonを読み込んでください。添付ファイルをDriveに退避する場合は、Google Drive APIも有効にしてください。</p>
+<form id="client-form"><label>Web用OAuthのcredentials.json<input id="client-json-file" type="file" accept=".json,application/json" required></label><button>JSONを読み込む</button></form></div>
+<p id="client-state"></p><button data-verify="google">既存の認可・Gmail本人情報を確認</button>
+<p>新しいGoogle認可は既存の管理画面の認可処理を利用します。この初期設定画面への認可開始ボタンの接続は未実装です。メールアドレスの入力だけでは確認済みになりません。</p><p id="gmail-state"></p></section>
+<section data-connected-only hidden><h2>Gmailと外部メールを設定する</h2><p>クライアント情報を登録したら、Gmailの登録画面で利用するアカウントを選び、Googleへのアクセスを許可します。元の初期設定画面は開いたまま残ります。</p><a href="/manage/#gmail" target="_blank" rel="noopener">Gmailアカウントを登録・確認</a><p>Gmailの確認後に外部メールを追加します。受信・送信の設定とパスワードは管理画面から登録できます。</p><p data-mail-offline>この検証構成は外部通信を許可していないため、受信初期化とメール処理は開始しません。</p><p data-mail-connected hidden>外部メールを保存したら、IMAP・SMTPの接続を確認します。受信する場合は、新規導入の確認後に取り込み範囲を選んで初期設定してください。初期設定中はメールを取り込まず、最後の確認後に開始します。同じメールを取り込む旧サービスは、先に停止してください。</p><a href="/manage/#accounts" target="_blank" rel="noopener">外部メールアカウントを追加</a></section>
+<section data-step="migration"><h2>4. 受信設定</h2><p id="migration-detected"></p><form data-choice="migration"><input type="hidden" name="mode" value="new"><fieldset id="https-v1-receive" hidden disabled><legend>V2で受信を始める位置</legend><label>取り込みの開始位置<select name="legacy_receive" required><option value="">選択してください</option><option value="v1_continue">旧サービスの続きから取り込む</option><option value="from_now">受信をONにした後の新着だけ取り込む</option></select></label><label class="setup-choice"><input type="checkbox" name="legacy_stopped" required>旧サービスの受信を停止しました</label></fieldset><button>続ける</button></form><button data-verify="migration" hidden>確認</button></section>
+<section><h2>5. 設定内容を確認</h2><p>設定と起動条件の確認後、管理画面へ進みます。</p><p data-mail-offline>この検証版のメール処理は通信許可待ちです。受信初期化や送信の有効化は行いません。</p><p data-mail-connected hidden>受信を設定した全アカウントの初期設定が完了すると、管理画面へ移動できます。その後、選んだ範囲でメールを取り込みます。送信は停止中のままです。</p><button id="finish">初期設定を完了して管理設定へ</button></section>
+<section id="local-password"><h2>🔑 ローカル管理パスワード</h2><form id="local-password-form"><label>現在のパスワード<input name="current" type="password" autocomplete="current-password" required maxlength="256"></label><label>新しいパスワード<input name="next" type="password" autocomplete="new-password" required minlength="12" maxlength="256"></label><button>パスワードを変更</button></form></section>
+</div></div>
+<footer id="wizard-actions" hidden><button id="setup-back" type="button">戻る</button><button id="setup-next" type="button">次へ</button></footer>
+</div></main></body></html>

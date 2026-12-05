@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gmail Bridge 2.0 — 管理設定</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script><script src="./maintenance.js" defer></script></head>
+<body>
+<a class="skip" href="#page-title">本文へ移動</a>
+<aside class="sidebar"><a class="brand" href="#accounts"><span class="brand-mark"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="card" x2="0" y2="1"><stop stop-color="#202120"/><stop offset="1" stop-color="#292a29"/></linearGradient><clipPath id="mail"><rect x="24" y="19" width="80" height="56" rx="10"/></clipPath></defs>
+<rect x="4" y="4" width="120" height="120" rx="20" fill="url(#card)"/>
+<rect x="24" y="19" width="80" height="56" rx="10" fill="white"/>
+<path d="M22 27 64 57 106 27" stroke="#242524" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#mail)"/>
+<rect x="27" y="82" width="74" height="33" rx="16.5" fill="#8f9191"/>
+<circle cx="43.5" cy="98.5" r="12.5" fill="white"/>
+</svg>
+</span><span>Gmail Bridge <small>2.0</small></span></a><p class="nav-label">管理設定</p>
+<nav aria-label="管理メニュー" hidden><button type="button" data-nav="gmail"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 5l9 7 9-7"/></svg>Gmail設定</button><button type="button" data-nav="accounts" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v7H4zM4 14h16v7H4zM7 6h1M7 17h1M12 6h5M12 17h5"/></svg>外部メール設定</button><button type="button" data-nav="notifications"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 21h4"/></svg>通知</button><button type="button" data-nav="maintenance"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 5v5h8V5M8 19v-5h8v5"/></svg>保守</button><button type="button" data-nav="advanced"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18M8 3v6M16 9v6M10 15v6"/></svg>詳細設定</button><button type="button" data-nav="debug" hidden>デバッグ</button><button type="button" data-nav="delivery" hidden>確認が必要なメール</button></nav>
+</aside>
+<main><header class="page-header"><div><p class="eyebrow">GMAIL BRIDGE</p><h1 id="page-title" tabindex="-1">管理画面にログイン</h1><p id="page-description" hidden></p></div><div class="header-actions"><button id="reload" class="secondary" type="button">状態を更新</button><div id="login-session" hidden><span id="login-session-label">ログイン中</span><button id="management-logout" type="button" class="text-button">ログアウト</button></div></div></header>
+<div id="notice" hidden class="notice" role="status" aria-live="polite"></div>
+<details id="login-panel" class="card login-panel" open hidden><summary id="login-summary">ログイン</summary><p id="login-state">ログイン状態を確認しています。</p><form id="local-login-fields" hidden><label>ユーザー名<input id="local-login-username" autocomplete="username" required></label><label>パスワード<input id="local-login-password" type="password" autocomplete="current-password" required></label><label id="local-login-first-change" hidden>新しいパスワード（12文字以上）<input id="local-login-new-password" type="password" autocomplete="new-password" minlength="12" maxlength="256" disabled></label><button type="submit" id="local-login-submit">ログイン</button></form><button id="management-login" type="button" disabled>Pocket IDでログイン</button></details>
+<form id="settings" hidden><fieldset id="editor" disabled><legend class="sr-only">メール環境の設定</legend>
+<section data-panel="home" aria-label="ホーム">
+<div class="cards home-cards">
+<article class="card home-card" id="gmail-card" aria-labelledby="gmail-title">
+<div class="card-heading"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 5l9 7 9-7"/></svg></span><h2 id="gmail-title">Gmailアカウント</h2></div>
+<strong id="google-state" class="card-state" role="status">未登録</strong><div id="google-account-states"></div>
+<div id="first-setup" hidden><p>最初に、メールをまとめるGmailを登録してください。</p><button type="button" data-register-gmail>Gmailアカウントを登録</button></div>
+<div class="card-links"><button type="button" id="gmail-settings-link" data-go="gmail" data-target="gmails" class="text-button">Gmail設定 →</button></div>
+</article>
+<article class="card home-card" id="receive-card" aria-labelledby="receive-title">
+<div class="card-heading"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v14M6 11l6 6 6-6M4 21h16"/></svg></span><h2 id="receive-title">メールの受信</h2></div>
+<strong id="receive-state" class="card-state" role="status">状態を確認しています</strong><p id="receive-description"></p>
+<dl class="card-facts"><dt>最終メール受信確認</dt><dd id="receiver-last-success">未確認</dd></dl>
+<div class="card-controls"><button id="receiver-control-toggle" type="button" class="operation-switch" role="switch" aria-label="受信" aria-checked="false" disabled><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span><span>受信 <strong id="receiver-control-onoff">未確認</strong></span></button><button id="receiver-control-recover" type="button" class="secondary" hidden disabled>受信サービスを復帰</button></div>
+<p id="receiver-control-help" class="hint" hidden></p>
+<div id="receive-configuration" class="card-alert" hidden><p></p><button type="button" data-go="advanced" data-target="configuration-settings" class="text-button">設定の反映状況を確認 →</button></div>
+<div class="card-links"><button type="button" data-go="accounts" data-feature-target="receive" class="text-button">受信設定 →</button><button type="button" data-go="notifications" class="text-button">通知設定 →</button></div>
+</article>
+<article class="card home-card" id="send-card" aria-labelledby="send-title">
+<div class="card-heading"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21V7M6 13l6-6 6 6M4 3h16"/></svg></span><h2 id="send-title">メールの送信</h2></div>
+<strong id="send-state" class="card-state" role="status">状態を確認しています</strong><p id="send-description"></p>
+<dl class="card-facts"><dt>最終送信サービス確認</dt><dd id="sender-last-check">未確認</dd><dt id="sender-attention-label">確認が必要なメール</dt><dd id="sender-attention-count">未確認</dd></dl>
+<div class="card-controls"><button id="sender-control-toggle" type="button" class="operation-switch" role="switch" aria-label="送信" aria-checked="false" disabled><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span><span>送信 <strong id="sender-control-onoff">未確認</strong></span></button><button id="sender-control-recover" type="button" class="secondary" hidden disabled>送信サービスを復帰</button></div>
+<p id="sender-recovery-help" class="hint" hidden></p><ul id="sender-delivery-stages" class="card-alert" aria-label="送信が止まった段階と対応" hidden></ul>
+<button type="button" id="open-send-review" class="text-button" hidden>確認待ちのメールに対処する →</button>
+<div id="send-configuration" class="card-alert" hidden><p></p><button type="button" data-go="advanced" data-target="configuration-settings" class="text-button">設定の反映状況を確認 →</button></div>
+<div class="card-links"><button type="button" data-go="accounts" data-feature-target="send" class="text-button">送信設定 →</button></div>
+</article>
+
+</div>
+</section>
+<section data-panel="accounts" aria-label="メールアカウント" hidden>
+<div id="gmail-prerequisite" class="notice"><p id="gmail-prerequisite-text"></p><button type="button" data-go="gmail" class="text-button">Gmailアカウントを確認する →</button></div>
+<div class="section-heading"><div><h2>メールアカウント</h2><p>受信・送信をOFFにすると、それぞれの設定を編集できます。</p></div><button id="add-account" type="button" class="secondary">＋ アカウントを追加</button></div><div id="accounts"></div>
+
+</section>
+<section data-panel="gmail" aria-label="Gmail設定" hidden>
+<section class="card" id="gmail-pair"><h2>Gmailとの接続</h2>
+<div id="google-client-settings"><p id="google-client-state" role="status">確認しています</p>
+
+<div id="google-client-editor" hidden><h3>認可情報の登録方法</h3>
+<fieldset class="client-method"><legend>接続方法</legend><label class="check"><input type="radio" name="google-registration-route" value="token">token.jsonから引き継ぐ</label><label class="check"><input type="radio" name="google-registration-route" value="credentials" checked>credentials.jsonで新しく接続する</label></fieldset>
+<div id="google-token-fields" hidden><p class="hint">Googleでトークンの対象Gmailと権限を確認し、登録前にアドレスを表示します。現在の登録は、最後に確定するまで変更しません。</p><label>認可済みのtoken.json<input id="google-token-file" type="file" accept=".json,application/json"></label><button id="google-token-verify" type="button" disabled>読み込んでGmailを確認</button></div>
+<div id="google-credentials-fields">
+<fieldset class="client-method"><legend>登録方法</legend><label class="check"><input type="radio" name="google-client-method" value="file" checked>JSONファイル</label><label class="check"><input type="radio" name="google-client-method" value="manual">手動入力</label></fieldset>
+<div id="google-client-file-fields"><label>credentials.json（ブラウザーで認可する場合はWeb用）<input id="google-client-file" type="file" accept=".json,application/json"></label><p id="google-client-kind" class="hint" role="status"></p></div>
+<div id="google-client-manual-fields" hidden><label>クライアントID<input id="google-client-id" type="text" autocomplete="off" spellcheck="false"></label><label>クライアントシークレット<input id="google-client-secret" type="password" autocomplete="new-password"></label></div>
+<details id="google-client-url"><summary>Google Cloudに登録する戻り先URL</summary><p><code id="google-client-redirect"></code></p><button id="google-client-copy" type="button" class="secondary">URLをコピー</button><span id="google-client-copy-status" role="status" aria-live="polite"></span></details>
+<div class="client-actions"><button id="google-client-save" type="button" disabled>認可手順へ進む</button></div></div><button id="google-client-cancel" type="button" class="secondary">キャンセル</button>
+</div>
+<div id="google-client-pending" hidden><p id="google-client-next">Googleでアカウントを選択してください。戻ってきたアドレスを確認してから登録します。</p>
+<div id="google-desktop-fields" hidden><p>認可済みのJSONをお持ちの場合は下で読み込めます。ブラウザーで認可する場合は、変更を取り消し、Web用のcredentials.jsonを選び直してください。</p><details><summary>従来のデスクトップ用認可ツール</summary><p>デスクトップ用の接続情報をお使いの方向けです。ツールにはPython 3が必要です。</p><button id="google-desktop-download" type="button" class="secondary">PC用の認可補助ツールをダウンロード</button></details><label>認可結果のJSONファイル<input id="google-desktop-token" type="file" accept=".json,application/json"></label><button id="google-desktop-verify" type="button" disabled>認可結果からGmailを確認</button></div><button id="google-client-discard" type="button" class="text-button">変更を取り消す</button></div>
+</div><section id="google-verified" hidden><h3>確認したGmail</h3><p id="google-verified-mailbox" class="gmail-address"></p><p id="google-verified-impact" class="hint"></p><button id="google-verified-confirm" type="button">このGmailで登録</button><button id="google-verified-discard" type="button" class="secondary">登録せず戻る</button></section><div id="gmails"></div><p id="google-registration-stop" class="hint" hidden>登録するGmailを選び直す前に、すべてのアカウントの受信・送信をOFFにし、処理中・結果未確認のメールを解消してください。</p><div class="gmail-pair-actions"><button id="google-client-edit" type="button" class="secondary" hidden>認可情報を登録・変更</button></div>
+</section>
+</section>
+<section data-panel="notifications" aria-label="通知" hidden><section class="card"><h2>通知</h2><p id="receiver-monitor-notification" class="hint" hidden></p><div id="notification-settings"></div></section></section>
+<section data-panel="maintenance" aria-label="保守" hidden>
+<section class="card"><h2>バックアップと復元</h2><p class="hint">設定と処理記録をまとめて保存します。復元時はすべての受信・送信をOFFにしてください。</p><button id="backup-create" type="button">↓ バックアップを作成</button><div id="backup-list"></div></section>
+<section class="card"><h2>V1からの引き継ぎ</h2><div id="legacy-status"></div><button id="legacy-import" type="button" hidden>設定を取り込む</button></section>
+<section class="card"><h2>ローカルログイン</h2><p class="hint">LAN・VPNからログインするときに使います。</p><div id="local-login-controls" hidden><p id="local-login-status" role="status"></p><button type="button" id="local-login-toggle">ローカルログインをOFFにする</button></div><label>現在のパスワード<input id="local-current-password" type="password" autocomplete="current-password"></label><label>新しいパスワード<input id="local-new-password" type="password" autocomplete="new-password"></label><button type="button" id="local-password-save">パスワードを変更</button>
+<div id="local-subnet-controls" hidden><h3>許可するサブネット</h3><p class="hint">通常のLANに加え、VPNなどからGMBに接続する場合に追加します。</p><ul id="local-subnet-list"></ul><label>接続元のネットワーク<input id="local-subnet-cidr" placeholder="例 192.168.10.0/24" maxlength="48"></label><button type="button" id="local-subnet-add">追加</button></div></section>
+<section class="card"><h2>初期化</h2><p class="hint">メールそのものは削除しません。実行前にバックアップを作成します。</p><label>対象<select id="maintenance-reset-target"><option value="receive">受信の取り込み記録</option><option value="settings">メール設定</option><option value="installation">初期設定からやり直す</option></select></label><div id="maintenance-reset-impact" class="notice"></div><button id="maintenance-reset" type="button" class="secondary">初期化の確認へ</button></section>
+</section>
+<section data-panel="advanced" aria-label="詳細設定" hidden>
+
+
+<section class="card" id="configuration-settings" tabindex="-1"><h2>設定の反映状況</h2><p id="configuration-state"></p><div id="attention-panel" hidden><p id="attention"></p></div><button type="button" id="apply-saved-settings" disabled>保存した変更を反映</button><p id="apply-help" class="hint">保存時には反映も依頼します。保存だけになっている変更を使う場合は、内容を確認して「保存した変更を反映」を押してください。完了までは現在の設定を使います。</p></section>
+
+<section class="card"><h2>受信チェック</h2><dl><dt>受信チェック周期</dt><dd id="receiver-interval">未確認</dd></dl></section>
+<section class="card"><h2>表示設定</h2><label class="check"><input id="debug-mode" type="checkbox">デバッグモード</label><p class="hint">調査用の内部情報を表示します。この画面を再読み込みするか、ログアウトするとOFFになります。</p></section>
+
+</section>
+<section data-panel="delivery" aria-label="確認が必要なメール" hidden><button id="all-send-reviews" type="button" class="secondary" hidden>確認が必要なメールをすべて見る</button><div id="send-review-items"></div></section>
+<section data-panel="debug" aria-label="デバッグ" hidden>
+<section class="card"><div class="section-heading"><h2>デバッグ情報</h2><button id="debug-exit" type="button">デバッグモードを終了</button></div><p>内部情報の確認専用です。パスワード・認可トークンは表示しません。</p></section>
+<section class="card"><h2>アカウントの内部情報</h2><div id="debug-accounts"></div></section>
+<section class="card"><h2>設定の版とサービスの適用状況</h2><dl id="versions"></dl><p id="consumers"></p></section>
+<section class="card"><h2>サービスの診断</h2><p id="receiver-monitor-detail"></p><p id="diagnostic"></p><pre id="debug-services"></pre></section>
+<section class="card"><h2>全体の動作モード</h2><label>登録した機能<select id="mode" disabled><option value="receive_only">受信のみ</option><option value="send_only">送信のみ</option><option value="both">送受信</option></select></label><p class="hint">アカウントで選んだ機能から設定します。既存アカウント・受信データ・過去の送信記録を削除する操作ではありません。</p></section><section class="card"><h2>ラベルから返信元を提案</h2><p>受信メールのラベルに合わせて、返信に使うアドレスを提案します。送信前に変更できます。</p><div id="label-summary"></div></section><section class="card"><h2>返信ラベルの詳細</h2><label>ラベルIDとアカウントIDの対応<textarea readonly id="labels" rows="4" placeholder="Label_EXAMPLE=external-main" spellcheck="false"></textarea></label><p class="hint">保存済みの内部対応を表示しています。ここから変更は行いません。</p></section></section>
+<div id="savebar" class="savebar" hidden><div><strong id="edit-status">変更内容を確認してください</strong><p id="edit-impact">保存時に設定の検証と、利用開始に必要な確認を行います。</p></div><button id="save" type="submit">保存する</button></div>
+</fieldset></form><footer>パスワード・認可トークンの値は表示しません。設定の保存からメールが送られることはありません。</footer></main>
+<div id="setup" class="dialog-backdrop" hidden><section role="dialog" aria-modal="true" aria-labelledby="setup-title" class="setup-dialog"><div class="section-heading"><p class="eyebrow">メールアカウントを追加</p><button id="setup-close" type="button" class="text-button" aria-label="アカウント追加を閉じる">閉じる</button></div><p id="setup-progress" class="hint"></p><h2 id="setup-title">このアカウントをどう使いますか？</h2>
+<div data-step="1"><div class="choices"><label><input type="radio" name="setup-mode" value="receive_only"><span><strong>受信のみ</strong><small>外部アドレスに届くメールをGmailで読む</small></span></label><label><input type="radio" name="setup-mode" value="send_only"><span><strong>送信のみ</strong><small>Gmailから外部アドレスでメールを送る</small></span></label><label><input type="radio" name="setup-mode" value="both"><span><strong>受信と送信の両方</strong><small>Gmailをいつものメールクライアントにする</small></span></label></div></div>
+<div data-step="2" hidden><p id="setup-requirements"></p><p id="setup-support" class="hint"></p></div>
+<div data-step="3" hidden><p id="setup-review"></p><p>次の画面でメールアドレスと必要な設定を入力します。この操作だけでは保存されず、メールも送信されません。</p></div>
+<div class="dialog-actions"><button id="setup-back" type="button" class="secondary">戻る</button><button id="setup-next" type="button">次へ</button></div></section></div>
+<div id="review-confirm" class="dialog-backdrop" hidden><section role="dialog" aria-modal="true" aria-labelledby="review-confirm-title" class="setup-dialog"><h2 id="review-confirm-title">送信依頼の対処を確認</h2><p id="review-confirm-message"></p><div class="client-actions"><button id="review-confirm-run" type="button">実行する</button><button id="review-confirm-cancel" type="button" class="secondary">戻る</button></div></section></div>
+</body></html>

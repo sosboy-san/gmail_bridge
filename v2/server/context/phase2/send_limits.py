@@ -1,0 +1,27 @@
+"""One bounded capacity policy; large attachments are opt-in per deployment."""
+import os
+
+LEGACY_ATTACHMENTS = 512 * 1024
+MAX_SUPPORTED_ATTACHMENTS = 25 * 1024 * 1024
+LARGE_ATTACHMENTS_THRESHOLD = 10 * 1024 * 1024
+try:
+    ATTACHMENT_BYTES = int(os.environ.get('BRIDGE_SEND_ATTACHMENT_LIMIT', str(LEGACY_ATTACHMENTS)))
+except ValueError:
+    raise ValueError('SEND_LIMIT_CONFIGURATION') from None
+if not LEGACY_ATTACHMENTS <= ATTACHMENT_BYTES <= MAX_SUPPORTED_ATTACHMENTS:
+    raise ValueError('SEND_LIMIT_CONFIGURATION')
+EXTENDED = ATTACHMENT_BYTES > LEGACY_ATTACHMENTS
+LARGE_ATTACHMENTS = ATTACHMENT_BYTES > LARGE_ATTACHMENTS_THRESHOLD
+MIME_BYTES = (40 if LARGE_ATTACHMENTS else 16 if EXTENDED else 1) * 1024 * 1024
+# The queue envelope and Gmail APIs embed encoded MIME, which expands again.
+REQUEST_BYTES = (56 if LARGE_ATTACHMENTS else 24 if EXTENDED else 2) * 1024 * 1024
+SNAPSHOT_BYTES = (40 if LARGE_ATTACHMENTS else 16 if EXTENDED else 2) * 1024 * 1024
+GOOGLE_RESPONSE_BYTES = (56 if LARGE_ATTACHMENTS else 32 if EXTENDED else 8) * 1024 * 1024
+PART_BYTES = ATTACHMENT_BYTES if EXTENDED else 700000
+PART_TOTAL_BYTES = ATTACHMENT_BYTES + 256 * 1024 if EXTENDED else 1400000
+
+
+def public_limits():
+    return dict(attachment_bytes=ATTACHMENT_BYTES, attachment_count=10,
+                mime_bytes=MIME_BYTES, request_bytes=REQUEST_BYTES,
+                snapshot_bytes=SNAPSHOT_BYTES, inline_images=EXTENDED)

@@ -1,0 +1,278 @@
+{
+  "name": "gmail-bridge2",
+  "services": {
+    "gateway": {
+      "restart": "unless-stopped",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "user": "10001:10001",
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=32m,uid=10001,gid=10001,mode=0700"
+      ],
+      "pids_limit": 96,
+      "build": {
+        "context": "./context",
+        "dockerfile": "Dockerfile.gateway"
+      },
+      "ports": [
+        "0.0.0.0:18080:8080",
+        "0.0.0.0:19443:19443"
+      ],
+      "volumes": [
+        "gateway-data:/data",
+        "gateway-config:/config",
+        "gateway-control:/run/control"
+      ],
+      "environment": {
+        "XDG_DATA_HOME": "/data",
+        "XDG_CONFIG_HOME": "/config"
+      },
+      "networks": {
+        "setup": {
+          "ipv4_address": "172.30.250.2",
+          "aliases": [
+            "bridge.test"
+          ]
+        },
+        "authorization": {}
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "test -S /run/control/caddy.sock && netstat -lnt | grep -Eq ':8080[[:space:]].*LISTEN'"
+        ],
+        "interval": "2s",
+        "timeout": "3s",
+        "retries": 60
+      }
+    },
+    "pocket-id": {
+      "restart": "unless-stopped",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "user": "10001:10001",
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=32m,uid=10001,gid=10001,mode=0700"
+      ],
+      "pids_limit": 96,
+      "build": {
+        "context": "./context",
+        "dockerfile": "Dockerfile.pocket"
+      },
+      "volumes": [
+        "identity-data:/app/data",
+        "identity-control:/run/setup:ro"
+      ],
+      "environment": {
+        "TRUST_PROXY": "172.30.250.3",
+        "ANALYTICS_DISABLED": "true",
+        "VERSION_CHECK_DISABLED": "true",
+        "LOG_LEVEL": "error",
+        "LOG_QUERY_ARGS": "false",
+        "ICON_LIBRARY_URL": "disabled"
+      },
+      "networks": {
+        "setup": {
+          "ipv4_address": "172.30.250.4"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "test ! -e /run/setup/pocket-origin || wget -q -T 2 -O /dev/null http://127.0.0.1:1411/.well-known/jwks.json"
+        ],
+        "interval": "2s",
+        "timeout": "3s",
+        "retries": 60
+      }
+    },
+    "api": {
+      "restart": "unless-stopped",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "user": "10001:10001",
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=32m,uid=10001,gid=10001,mode=0700"
+      ],
+      "pids_limit": 96,
+      "build": {
+        "context": "./context",
+        "dockerfile": "Dockerfile",
+        "target": "api"
+      },
+      "command": [
+        "--role",
+        "api"
+      ],
+      "volumes": [
+        "product-data:/data",
+        "gateway-control:/run/control",
+        "identity-control:/run/setup",
+        "legacy-config:/config:ro",
+        "eml-runtime:/run/gmb-eml"
+      ],
+      "environment": {
+        "BRIDGE_SETUP_HTTP_PORT": "18080",
+        "BRIDGE_SETUP_HTTPS_PORT": "19443",
+        "BRIDGE_LOCAL_LOGIN_NETWORKS": "${BRIDGE_LOCAL_LOGIN_NETWORKS:-}",
+        "BRIDGE_LOCAL_LOGIN_USERNAME": "${BRIDGE_LOCAL_LOGIN_USERNAME:-GMB}",
+        "BRIDGE_DUCKDNS_AUTO_UPDATE": "1",
+        "BRIDGE_FRESH_RECEIVE": "1",
+        "BRIDGE_FRESH_SEND": "1",
+        "BRIDGE_SEND_ATTACHMENT_LIMIT": "26214400",
+        "BRIDGE_EML_RAM_DIR": "/run/gmb-eml",
+        "BRIDGE_CLOSED_SEND": "1",
+        "BRIDGE_COMPOSE_DIRECT": "1",
+        "BRIDGE_SEND_PARALLEL": "1",
+        "BRIDGE_DRIVE_CONFIRMATION": "1"
+      },
+      "networks": {
+        "setup": {
+          "ipv4_address": "172.30.250.3"
+        },
+        "authorization": {}
+      },
+      "depends_on": {
+        "gateway": {
+          "condition": "service_healthy"
+        },
+        "pocket-id": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "sender": {
+      "restart": "unless-stopped",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "user": "10001:10001",
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=32m,uid=10001,gid=10001,mode=0700"
+      ],
+      "pids_limit": 96,
+      "build": {
+        "context": "./context",
+        "dockerfile": "Dockerfile",
+        "target": "sender"
+      },
+      "command": [
+        "--role",
+        "sender"
+      ],
+      "volumes": [
+        "product-data:/data",
+        "eml-runtime:/run/gmb-eml"
+      ],
+      "environment": {
+        "BRIDGE_SETUP_HTTP_PORT": "18080",
+        "BRIDGE_SETUP_HTTPS_PORT": "19443",
+        "BRIDGE_FRESH_SEND": "1",
+        "BRIDGE_SEND_ATTACHMENT_LIMIT": "26214400",
+        "BRIDGE_EML_RAM_DIR": "/run/gmb-eml",
+        "BRIDGE_CLOSED_SEND": "1",
+        "BRIDGE_COMPOSE_DIRECT": "1",
+        "BRIDGE_SEND_PARALLEL": "1",
+        "BRIDGE_DRIVE_CONFIRMATION": "1"
+      },
+      "networks": {
+        "setup": {
+          "ipv4_address": "172.30.250.5"
+        },
+        "authorization": {}
+      }
+    },
+    "receiver": {
+      "restart": "unless-stopped",
+      "read_only": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "user": "10001:10001",
+      "tmpfs": [
+        "/tmp:rw,noexec,nosuid,nodev,size=32m,uid=10001,gid=10001,mode=0700"
+      ],
+      "pids_limit": 96,
+      "build": {
+        "context": "./context",
+        "dockerfile": "Dockerfile",
+        "target": "receiver"
+      },
+      "command": [
+        "--role",
+        "receiver"
+      ],
+      "volumes": [
+        "product-data:/data"
+      ],
+      "environment": {
+        "BRIDGE_SETUP_HTTP_PORT": "18080",
+        "BRIDGE_SETUP_HTTPS_PORT": "19443",
+        "BRIDGE_FRESH_RECEIVE": "1"
+      },
+      "networks": {
+        "setup": {
+          "ipv4_address": "172.30.250.6"
+        },
+        "authorization": {}
+      }
+    }
+  },
+  "networks": {
+    "setup": {
+      "driver": "bridge",
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "172.30.250.0/24"
+          }
+        ]
+      }
+    },
+    "authorization": {
+      "driver": "bridge",
+      "internal": false,
+      "enable_ipv6": false
+    }
+  },
+  "volumes": {
+    "product-data": {},
+    "gateway-data": {},
+    "gateway-config": {},
+    "gateway-control": {},
+    "identity-data": {},
+    "identity-control": {},
+    "legacy-config": {},
+    "eml-runtime": {
+      "driver": "local",
+      "driver_opts": {
+        "device": "tmpfs",
+        "type": "tmpfs",
+        "o": "size=96m,uid=10001,gid=10001,mode=0700"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/InboxSDK/InboxSDK",
+  "retrieved": "2026-11-07",
+  "upstream_git_blobs": {
+    "COPYRIGHT.txt": "f5caf1ee0f8ca72a1ea0d562dc3721493fcfe27e",
+    "LICENSE-APACHE.txt": "1b5ec8b78e237b5c3b3d812a7c0a6589d0f7161d",
+    "LICENSE-MIT.txt": "31aa79387f27e730e33d871925e152e35e428031"
+  }
+}

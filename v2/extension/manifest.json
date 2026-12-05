@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "Gmail Bridge 2.0",
+  "version": "0.4.39",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6L/3AvtdaR4u+htpxXbsX55rNC9ZMkJiViZA1SDiX4rvG5p0iybqRdZHPcpf8Xoyzu8urW3rbhpSCvzoM7Z/MHz4V7ZtzeNasQoAgaoDq6xDmLiGGjiUuHpuBkRFarbzJwChsByCkpWBdY+Ygl9SmRr9kSXes5FiGaRUd8nK7LzjHJqYr/kyazQjVrS5FpKUiEHOsXGYWjKuS3eOr5uYT5rUWELBnkufmeG93VsJoyumvTBN5KMvZrIT3w5ksum6vQoRFS+Ab8EjqqZEwOEgVM385fJL9v7xG6IXlPRbl4xHnTeh1si0gOEwB1p0WwzRYe1mKYSYqQkgbjzVcu22aQIDAQAB",
+  "description": "Use Gmail compose, reply and forward with your own mail server.",
+  "permissions": [
+    "storage",
+    "identity",
+    "scripting",
+    "declarativeNetRequest",
+    "alarms",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://mail.google.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "externally_connectable": {
+    "matches": [
+      "http://*/setup/"
+    ]
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "icons/bridge-off-16.png",
+    "32": "icons/bridge-off-32.png",
+    "48": "icons/bridge-off-48.png",
+    "128": "icons/bridge-off-128.png"
+  },
+  "action": {
+    "default_title": "Gmail Bridge 2.0",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/bridge-off-16.png",
+      "32": "icons/bridge-off-32.png",
+      "48": "icons/bridge-off-48.png",
+      "128": "icons/bridge-off-128.png"
+    }
+  },
+  "options_page": "connection.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*"
+      ],
+      "js": [
+        "start.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src https: http:; frame-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

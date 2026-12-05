@@ -1,0 +1,13 @@
+FROM docker.io/library/caddy:2.11.7-builder-alpine@sha256:95a5e7e2692b5eb9545aadc5b90a39f6f509bee59c9508a493f83ee902eaef63 AS builder
+COPY duckdns_provider/ /src/duckdns-provider/
+RUN xcaddy build v2.11.7 --with gmailbridge.local/duckdns=/src/duckdns-provider --output /usr/bin/bridge-caddy
+FROM docker.io/library/caddy:2.11.7-alpine@sha256:04913b1da43339a40ad1ea87827d70a576ac5aa6cf674c6e24fdca675887533a
+COPY LICENSE /usr/share/doc/gmail-bridge/LICENSE
+COPY duckdns_provider/LICENSE.libdns-duckdns /usr/share/doc/gmail-bridge/LICENSE.libdns-duckdns
+COPY --from=builder /usr/bin/bridge-caddy /usr/bin/caddy
+RUN if getcap /usr/bin/caddy | grep -q .; then setcap -r /usr/bin/caddy; fi
+RUN mkdir -p /run/control /data /config && chown -R 10001:10001 /run/control /data /config && chmod 700 /run/control /data /config
+COPY --chown=10001:10001 --chmod=0444 gateway-initial.json /etc/caddy/initial.json
+USER 10001:10001
+ENTRYPOINT ["/bin/sh","-c"]
+CMD ["if [ -f /config/caddy/autosave.json ]; then exec caddy run --resume; else exec caddy run --config /etc/caddy/initial.json; fi"]

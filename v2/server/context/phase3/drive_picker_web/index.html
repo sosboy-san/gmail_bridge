@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driveファイルを確認 | Gmail Bridge</title>
+  <link rel="stylesheet" href="picker.css">
+  <script src="https://accounts.google.com/gsi/client" defer></script>
+  <script src="https://apis.google.com/js/api.js" defer></script>
+  <script type="module" src="picker.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Driveファイルを確認</h1>
+    <p id="instructions">メールに挿入したファイルを選ぶと、GMBがそのファイルの共有を確認できます。</p>
+    <form id="setup" hidden>
+      <label>Web OAuthクライアントID<input name="client" required autocomplete="off"></label>
+      <label>ブラウザー用APIキー<input name="key" type="password" required autocomplete="off"></label>
+      <button>PCに保存</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <button id="open" disabled>Driveファイルを選択</button>
+  </main>
+</body>
+</html>
