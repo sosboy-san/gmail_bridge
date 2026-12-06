@@ -1,13 +1,17 @@
-name: Publish Docker release
+name: Publish Docker V1 release
 on:
   push:
-    tags: ['v*']
+    tags: ['v1.*']
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing stable or RC tag, e.g. v1.1.0-rc.1 (never main)'
+        description: 'Existing V1 stable or RC tag, e.g. v1.1.0-rc.1 (never main)'
         required: true
         type: string
+      publish:
+        description: 'Request Docker Hub publication after verification'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -29,11 +33,11 @@ jobs:
         with:
           script: |
             const tag = context.eventName === 'workflow_dispatch' ? context.payload.inputs.tag : context.ref.replace('refs/tags/', '');
-            const pattern = /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
-            const rcPattern = /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-rc\.([1-9][0-9]*)$/;
+            const pattern = /^v(1)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
+            const rcPattern = /^v(1)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-rc\.([1-9][0-9]*)$/;
             const rc = rcPattern.test(tag);
             const match = tag.match(rc ? rcPattern : pattern);
-            if (!match || match[1] === '0') throw new Error('Only stable or rc.N tags with MAJOR >= 1 are publishable');
+            if (!match) throw new Error('Only V1 stable or rc.N tags are publishable');
             const tags = await github.paginate(github.rest.repos.listTags, {...context.repo, per_page: 100});
             const selected = tags.find(t => t.name === tag);
             if (!selected) throw new Error('Tag must already exist');
@@ -83,6 +87,7 @@ jobs:
           fi
           docker run --rm --platform "$PLATFORM" -e TZ=Asia/Tokyo "${checks[@]}" gmail-bridge:check python -m unittest discover -s /app/tests -v
   publish:
+    if: github.event_name == 'push' || (github.ref == 'refs/heads/main' && inputs.publish)
     needs: [validate, test]
     runs-on: ubuntu-latest
     environment: dockerhub

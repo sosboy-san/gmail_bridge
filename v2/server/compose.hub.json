@@ -37,7 +37,7 @@
         },
         "authorization": {}
       },
-      "image": "sosboy/gmail-bridge:2.0.0-beta.1-gateway",
+      "image": "sosboy/gmail-bridge:2.0.0-beta.2-gateway",
       "healthcheck": {
         "test": [
           "CMD-SHELL",
@@ -79,7 +79,7 @@
           "ipv4_address": "172.30.250.4"
         }
       },
-      "image": "sosboy/gmail-bridge:2.0.0-beta.1-pocket-id",
+      "image": "sosboy/gmail-bridge:2.0.0-beta.2-pocket-id",
       "healthcheck": {
         "test": [
           "CMD-SHELL",
@@ -136,7 +136,7 @@
         },
         "authorization": {}
       },
-      "image": "sosboy/gmail-bridge:2.0.0-beta.1",
+      "image": "sosboy/gmail-bridge:2.0.0-beta.2",
       "depends_on": {
         "gateway": {
           "condition": "service_healthy"
@@ -185,7 +185,7 @@
         },
         "authorization": {}
       },
-      "image": "sosboy/gmail-bridge:2.0.0-beta.1-sender"
+      "image": "sosboy/gmail-bridge:2.0.0-beta.2-sender"
     },
     "receiver": {
       "restart": "unless-stopped",
@@ -219,7 +219,7 @@
         },
         "authorization": {}
       },
-      "image": "sosboy/gmail-bridge:2.0.0-beta.1-receiver"
+      "image": "sosboy/gmail-bridge:2.0.0-beta.2-receiver"
     }
   },
   "networks": {

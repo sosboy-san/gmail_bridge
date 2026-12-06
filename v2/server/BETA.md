@@ -1,4 +1,4 @@
-# Gmail Bridge 2.0.0-beta.1
+# Gmail Bridge 2.0.0-beta.2
 
 ## β版のご注意
 

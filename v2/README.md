@@ -5,7 +5,7 @@
 
 会社やプロバイダーのメールをGmailに取り込み、Gmailの作成画面から外部アドレスで送信できます。サーバーにDocker版を入れ、送信するPCのChromeに拡張機能を入れます。
 
-**サーバー 2.0.0-beta.1／拡張機能 0.4.39**
+**サーバー 2.0.0-beta.2／拡張機能 0.4.39**
 
 [GitHub Releases](https://github.com/sosboy-san/gmail_bridge/releases) で配布された一式ZIPを展開して `index.html` を開くと、スクリーンショット付きの利用ガイドと配布ファイルが表示されます。HTMLがGitHub上でコードとして表示される場合は、ZIPを展開してブラウザーで開いてください。
 

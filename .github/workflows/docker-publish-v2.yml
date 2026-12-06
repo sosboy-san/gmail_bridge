@@ -1,0 +1,123 @@
+name: Publish Docker V2 release
+on:
+  push:
+    tags: ['v2.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing V2 tag, e.g. v2.0.0-beta.1'
+        required: true
+        type: string
+      publish:
+        description: 'Request Docker Hub publication after verification'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha: ${{ steps.release.outputs.sha }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/github-script@v7
+        id: release
+        env:
+          PUBLISH_REQUESTED: ${{ inputs.publish }}
+        with:
+          script: |
+            const tag = context.eventName === 'workflow_dispatch' ? context.payload.inputs.tag : context.ref.replace('refs/tags/', '');
+            if (typeof tag !== 'string' || tag !== tag.trim() ||
+                !/^v2\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(beta|rc)\.[1-9][0-9]*)?$/.test(tag)) {
+              throw new Error('Only V2 stable, beta.N or rc.N tags are supported');
+            }
+            const tags = await github.paginate(github.rest.repos.listTags, {...context.repo, per_page: 100});
+            const selected = tags.find(item => item.name === tag);
+            if (!selected || !/^[a-f0-9]{40}$/.test(selected.commit.sha)) {
+              throw new Error('The exact Git tag must already exist');
+            }
+            if (context.eventName === 'workflow_dispatch' && process.env.PUBLISH_REQUESTED === 'true') {
+              if (context.ref !== 'refs/heads/main') throw new Error('Use main to request publication');
+              const {data: environment} = await github.rest.repos.getEnvironment({
+                ...context.repo, environment_name: 'dockerhub-v2',
+              });
+              if (!environment.protection_rules.some(rule => rule.type === 'required_reviewers' && rule.reviewers?.length)) {
+                throw new Error('Configure Required reviewers before requesting publication');
+              }
+            }
+            core.setOutput('sha', selected.commit.sha);
+            core.setOutput('version', tag.slice(1));
+  verify:
+    needs: validate
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.validate.outputs.version }}
+      REVISION: ${{ needs.validate.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: automation
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate.outputs.sha }}
+          path: release
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@v4
+        with:
+          image: tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+          platforms: arm64
+      - uses: docker/setup-buildx-action@v4
+      - name: Verify both architectures without publishing
+        run: |
+          test "$(git -C release rev-parse HEAD)" = "$REVISION"
+          git -C release diff --quiet HEAD -- v2/server
+          sudo apt-get update && sudo apt-get install -y skopeo
+          python automation/tools/docker_publish_v2.py verify --server release/v2/server \
+            --version "$VERSION" --revision "$REVISION" --artifacts verified-images
+          cat verified-images/verified.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+        with:
+          name: verified-v2-images
+          path: verified-images/
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    needs: [validate, verify]
+    runs-on: ubuntu-latest
+    environment: dockerhub-v2
+    concurrency:
+      group: docker-release-v2
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ needs.validate.outputs.version }}
+      REVISION: ${{ needs.validate.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-v2-images
+          path: verified-images
+      - name: Publish only absent fixed tags from the verified OCI archives
+        shell: bash
+        env:
+          REGISTRY_AUTH_FILE: ${{ runner.temp }}/gmb-dockerhub-auth.json
+          USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          TOKEN: ${{ secrets.DOCKERHUB_V2_TOKEN }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y skopeo
+          test -n "$USERNAME" && test -n "$TOKEN"
+          printf '%s' "$TOKEN" | skopeo login --username "$USERNAME" --password-stdin docker.io
+          python tools/docker_publish_v2.py publish --version "$VERSION" \
+            --revision "$REVISION" --artifacts verified-images | tee -a "$GITHUB_STEP_SUMMARY"

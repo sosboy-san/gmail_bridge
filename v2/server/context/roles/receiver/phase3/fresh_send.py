@@ -20,6 +20,7 @@ from phase3.configured_api import ConfiguredApiService
 from phase3.configured_send import ConfiguredSendWorker,SendBoundary,policy_for
 from phase3.errors import check
 from phase3.first_setup import Installation,private,google_callback
+from phase3.installation_bootstrap import open_product_installation
 from phase3.first_setup_checks import validate_google_client
 from phase3.gmail_registration import CredentialGenerations
 from phase3.inbox import Inbox
@@ -431,9 +432,8 @@ def run_fresh_sender(root,stop):
     from phase3.send_runtime import supervise
     root=Path(root)
     while not stop.is_set():
-        try:
-            if Installation(root/'install/installation').snapshot()['mode']=='normal':break
-        except FileNotFoundError:pass
+        installation=open_product_installation(root/'install')
+        if installation is not None and installation.snapshot()['mode']=='normal':break
         stop.wait(2)
     if not stop.is_set():supervise({'control_db':str(root/'control/send.sqlite'),'interval_seconds':1},stop,
                                  worker_factory=lambda:open_fresh_worker(root,stop))

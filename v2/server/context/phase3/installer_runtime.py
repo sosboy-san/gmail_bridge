@@ -25,7 +25,8 @@ from urllib.parse import urlsplit,urlencode
 from phase3.api import Api,chromium_extension_origin
 from phase3.auth import Principal
 from phase3.errors import ApiError,check
-from phase3.first_setup import SetupCoordinator,open_installation_volume,private,callbacks,write_new
+from phase3.first_setup import SetupCoordinator,private,callbacks,write_new
+from phase3.installation_bootstrap import open_product_installation
 from phase3.first_setup_web import FirstSetupApplication
 from phase3.first_setup_checks import OwnerEvidence,validate_google_client
 from phase3.gmail_registration import GmailRegistration,CredentialGenerations,GoogleProvider
@@ -438,7 +439,7 @@ class Runtime:
     def __init__(self,data='/data',*,google_factory=None,startup_stop=None):
         self.data=Path(data);self.google_factory=google_factory or (lambda web:GoogleProvider(web['client_id'],web['client_secret'],allow_network=True))
         self.local_http_networks=local_networks(os.environ.get('BRIDGE_LOCAL_LOGIN_NETWORKS',''))
-        self.installation=open_installation_volume(self.data/'install',local_setup_login=True)
+        self.installation=open_product_installation(self.data/'install',initialize=True,stop=startup_stop)
         from phase3.local_management import LocalLogin
         self.local_login=LocalLogin(self.data/'control',self.installation)
         self.installation.setup_connections=dict(gateway=True,pocket=True,google=True,accounts=True,

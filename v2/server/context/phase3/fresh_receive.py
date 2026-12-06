@@ -15,6 +15,7 @@ import socket
 import ssl
 
 from phase3.first_setup import Installation, private
+from phase3.installation_bootstrap import open_product_installation
 from phase3.gmail_registration import CredentialGenerations
 from phase3.installer_ports import atomic_json
 from phase3.mail_settings import MailSecretStore
@@ -222,9 +223,9 @@ def pinned_imap(config,tls):
 
 
 class FreshReceive:
-    def __init__(self,root,*,enabled=False,ports_factory=None):
+    def __init__(self,root,*,enabled=False,ports_factory=None,installation=None):
         self.root=Path(root);self.enabled=enabled
-        self.installation=Installation(self.root/'install/installation')
+        self.installation=installation or Installation(self.root/'install/installation')
         self.factory=lambda:SettingsStore(self.root/'settings/settings.sqlite')
         self.requests=FreshInitialization(root,enabled=enabled)
         if not enabled:return
@@ -306,7 +307,12 @@ def run_receiver(root,stop,*,receiver_factory=None):
     import uuid
     from phase3.receive_control import ReceiveControl
     root=Path(root);control=ReceiveControl(root);control.status()
-    receiver_factory=receiver_factory or (lambda:FreshReceive(root,enabled=True))
+    if receiver_factory is None:
+        def receiver_factory():
+            installation=open_product_installation(root/'install')
+            if installation is None:
+                return None
+            return FreshReceive(root,enabled=True,installation=installation)
     run=uuid.uuid4().hex;last_success=None;receiver=None;failed=False;last_result={}
     def publish(result):
         nonlocal last_result
@@ -335,7 +341,13 @@ def run_receiver(root,stop,*,receiver_factory=None):
                     publish({'state':'DISABLED'});control.heartbeat(run,None,'WAITING');stop.wait(1);continue
                 try:
                     if receiver is None:
-                        receiver=receiver_factory();receiver.control=control;receiver.worker.retry_wait=stop.wait
+                        receiver=receiver_factory()
+                        if receiver is None:
+                            publish({'state':'SETUP_WAITING'})
+                            control.heartbeat(run,None,'WAITING')
+                            stop.wait(1)
+                            continue
+                        receiver.control=control;receiver.worker.retry_wait=stop.wait
                     control.heartbeat(run,None,'PROCESSING')
                     result=receiver.tick()
                 except Exception:result={'state':'ERROR','reason':'RECEIVE_REVIEW_REQUIRED'}

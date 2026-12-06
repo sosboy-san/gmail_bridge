@@ -31,7 +31,8 @@ class ReleaseTagPolicyTest(unittest.TestCase):
         script = '''
 const fixture = FIXTURE;
 const context = {eventName: fixture.event, payload: {inputs: {tag: fixture.selected}},
- ref: 'refs/tags/' + fixture.selected, repo: {owner: 'example', repo: 'example'}};
+ ref: fixture.event === 'push' ? 'refs/tags/' + fixture.selected : 'refs/heads/main',
+ repo: {owner: 'example', repo: 'example'}};
 const github = {rest: {repos: {listTags: {}}}, paginate: async () =>
  fixture.existing.map(name => ({name, commit: {sha: 'selected-sha'}}))};
 const outputs = {};
@@ -57,19 +58,35 @@ const core = {setOutput: (key, value) => {outputs[key] = value;}};
 
     def test_reject_invalid_missing_and_superseded_tags(self):
         invalid = ['main', 'v0.1.0', 'v1.1.0-beta.1', 'v1.1.0-rc.0',
-                   'v1.1.0-rc.01', 'v01.1.0', 'v1.1.0-rc.1+build', '1.1.0']
+                   'v1.1.0-rc.01', 'v01.1.0', 'v1.1.0-rc.1+build', '1.1.0', 'v2.0.0', 'v2.0.0-rc.1', 'v2.0.0-beta.1']
         for tag in invalid:
             with self.subTest(tag=tag):
                 self.assertIn('error', self.evaluate(tag, [tag]))
         self.assertIn('error', self.evaluate('v1.1.0-rc.1', ['v1.0.0']))
         self.assertIn('error', self.evaluate('v1.0.0', ['v1.0.0', 'v1.1.0']))
-        for stable in ('v1.1.0', 'v1.2.0', 'v2.0.0'):
+        for stable in ('v1.1.0', 'v1.2.0'):
             with self.subTest(stable=stable):
                 self.assertIn('error', self.evaluate('v1.1.0-rc.1',
                                                     ['v1.1.0-rc.1', stable]))
 
 
+    def test_v2_tags_do_not_block_v1(self):
+        history = ['v2.0.0', 'v2.0.0-beta.1', 'v2.0.0-rc.1']
+        for tag in ('v1.1.1', 'v1.1.1-rc.1'):
+            self.assertEqual(self.evaluate(tag, [tag, *history])['tag'], tag)
+
 class DistributionTagsTest(unittest.TestCase):
+    def test_v1_retains_tag_push_and_manual_default_is_verify_only(self):
+        source = WORKFLOW.read_text()
+        self.assertIn("tags: ['v1.*']", source)
+        self.assertIn("default: false", source)
+        self.assertIn("if: github.event_name == 'push' || "
+                      "(github.ref == 'refs/heads/main' && inputs.publish)", source)
+        self.assertRegex(source, r'(?m)^    needs: \[validate, test\]$')
+        self.assertIn('environment: dockerhub\n', source)
+        self.assertNotIn('getEnvironment', source)
+        self.assertIn('group: docker-release\n', source)
+
     def test_rc_exact_only_and_stable_four_tags(self):
         script = block_after('id: distribution', 'run: |', 10)
         for rc, expected in (

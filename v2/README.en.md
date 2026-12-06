@@ -5,7 +5,7 @@
 
 GMB imports mail from work or another provider into Gmail and lets you send from that address in Gmail's compose window. Install the Docker server once, and install the Chrome extension on the PCs you use to send mail.
 
-**Server 2.0.0-beta.1 / Chrome extension 0.4.39**
+**Server 2.0.0-beta.2 / Chrome extension 0.4.39**
 
 Extract the bundle from [GitHub Releases](https://github.com/sosboy-san/gmail_bridge/releases) and open `index.en.html` for the illustrated guide and downloads. If GitHub displays the HTML as source code, open it from the extracted ZIP in a browser.
 
